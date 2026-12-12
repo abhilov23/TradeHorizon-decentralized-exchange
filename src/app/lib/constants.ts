@@ -5,7 +5,7 @@ import { SUPPORTED_TOKENS } from "./tokens";
 import { TokenDetails } from './tokens';
 
 interface PriceData {
-    usdPrice: number;
+    price: string;
 }
 
 // Global state
@@ -24,17 +24,14 @@ export async function getSupportedTokens(): Promise<(TokenDetails & { price: str
         try {
             // Use mint addresses for the API call
             const mintIds = SUPPORTED_TOKENS.map(token => token.mint).join(",");
-            const jupiterApiKey = process.env.JUP_API_KEY;
-            const response = await axios.get(`https://api.jup.ag/price/v3?ids=${mintIds}`, {
-                headers: jupiterApiKey ? { "x-api-key": jupiterApiKey } : undefined,
-            });
-            const tokenData: { [mint: string]: PriceData } = response.data;
+            const response = await axios.get(`https://api.jup.ag/price/v2?ids=${mintIds}`);
+            const tokenData: { [mint: string]: PriceData } = response.data.data;
 
             // Validate and update prices
             if (tokenData && typeof tokenData === "object") {
                 LAST_UPDATED = Date.now();
                 Object.entries(tokenData).forEach(([mint, data]) => {
-                    prices[mint] = { price: String(data.usdPrice) };
+                    prices[mint] = { price: data.price };
                 });
             } else {
                 console.error("Unexpected response format from Jupiter API:", tokenData);
