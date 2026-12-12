@@ -18,7 +18,7 @@ export default function ContactPage() {
                                 </svg>
                                 <div>
                                     <div className="font-semibold text-slate-800">Email</div>
-                                    <span className="text-slate-600">abhilov01@gmail.com</span>
+                                    <span className="text-slate-600">AumVipul01@gmail.com</span>
                                 </div>
                             </a>
                             <a href="https://x.com/Abhilov_Gupta_" target="_blank" rel="noopener noreferrer" className="flex items-center p-4 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors">
@@ -27,7 +27,7 @@ export default function ContactPage() {
                                 </svg>
                                 <div>
                                     <div className="font-semibold text-slate-800">Twitter</div>
-                                    <span className="text-slate-600">@Abhilov_Gupta_</span>
+                                    <span className="text-slate-600">@Aum_Vipul</span>
                                 </div>
                             </a>
                             <a href="https://github.com/abhilov23" target="_blank" rel="noopener noreferrer" className="flex items-center p-4 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors">
@@ -36,7 +36,7 @@ export default function ContactPage() {
                                 </svg>
                                 <div>
                                     <div className="font-semibold text-slate-800">GitHub</div>
-                                    <span className="text-slate-600">@Abhilov23</span>
+                                    <span className="text-slate-600">@AumVipul</span>
                                 </div>
                             </a>
                             <a href="https://www.linkedin.com/in/abhilov-gupta-2852191b9/" target="_blank" rel="noopener noreferrer" className="flex items-center p-4 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors">
@@ -45,7 +45,7 @@ export default function ContactPage() {
                                 </svg>
                                 <div>
                                     <div className="font-semibold text-slate-800">LinkedIn</div>
-                                    <span className="text-slate-600">Abhilov Gupta</span>
+                                    <span className="text-slate-600">Aum Vipul</span>
                                 </div>
                             </a>
                         </div>

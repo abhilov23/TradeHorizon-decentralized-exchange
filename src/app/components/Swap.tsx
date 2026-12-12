@@ -15,6 +15,7 @@ export function Swap({ publicKey }: SwapProps) {
   const [quoteAsset, setQuoteAsset] = useState<TokenDetails>(SUPPORTED_TOKENS[1]);
   const [baseAmount, setBaseAmount] = useState<string>("");
   const [quoteAmount, setQuoteAmount] = useState<string>("");
+  const [quoteResponse, setQuoteResponse] = useState<any | null>(null);
   const [isFetchingQuote, setIsFetchingQuote] = useState(false);
   
 
@@ -43,6 +44,7 @@ export function Swap({ publicKey }: SwapProps) {
     const parsedBaseAmount = parseFloat(baseAmount);
     if (!baseAmount || isNaN(parsedBaseAmount) || parsedBaseAmount <= 0 || baseAsset.mint === quoteAsset.mint) {
       setQuoteAmount("");
+      setQuoteResponse(null);
       setIsFetchingQuote(false);
       return;
     }
@@ -53,17 +55,18 @@ export function Swap({ publicKey }: SwapProps) {
     try {
       const amountInSmallestUnit = Math.round(parsedBaseAmount * (10 ** baseAsset.decimals));
       const response = await axios.get(
-        `https://quote-api.jup.ag/v6/quote?inputMint=${baseAsset.mint}&outputMint=${quoteAsset.mint}&amount=${amountInSmallestUnit}&slippageBps=50`,
+        `https://api.jup.ag/swap/v1/quote?inputMint=${baseAsset.mint}&outputMint=${quoteAsset.mint}&amount=${amountInSmallestUnit}&slippageBps=50`,
         { signal: controller.signal }
       );
 
-      
+      setQuoteResponse(response.data);
       const outputAmount = Number(response.data.outAmount) / (10 ** quoteAsset.decimals);
       setQuoteAmount(outputAmount.toFixed(Math.min(quoteAsset.decimals, 6)));
     } catch (err) {
       if (!axios.isCancel(err)) {
         console.error("Quote fetch failed:", err);
         setQuoteAmount("0");
+        setQuoteResponse(null);
       }
     } finally {
       setIsFetchingQuote(false);
@@ -81,6 +84,7 @@ export function Swap({ publicKey }: SwapProps) {
     setQuoteAsset(baseAsset);
     setBaseAmount(quoteAmount);
     setQuoteAmount("");
+    setQuoteResponse(null);
   };
 
   const handleSwap = async () => {
@@ -93,14 +97,18 @@ export function Swap({ publicKey }: SwapProps) {
       alert(`Insufficient ${baseAsset.name} balance. Available: ${getTokenBalance(baseAsset)}`);
       return;
     }
+    if (!quoteResponse) {
+      alert("Quote expired or unavailable. Please try again.");
+      return;
+    }
 
     try {
-      let resp = axios.post("/api/swap",{
-        quoteAmount
-     })
-     console.log(resp);
-
-
+      const resp = await axios.post("/api/swap", {
+        quoteResponse,
+      });
+      console.log("Swap response:", resp.data);
+      alert("Swap submitted successfully.");
+      refetch();
     } catch (error) {
       console.error("Swap failed:", error);
       alert("Swap failed. Check console for details.");

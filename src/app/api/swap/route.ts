@@ -47,25 +47,43 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Check token balance (assuming inputMint from quoteResponse)
+    // Check input token balance from quote response
     const tokenMint = data.quoteResponse.inputMint;
-    const tokenAccounts = await connection.getParsedTokenAccountsByOwner(
-      new PublicKey(solWallet.publicKey),
-      { mint: new PublicKey(tokenMint) }
-    );
-    const tokenBalance = tokenAccounts.value[0]?.account.data.parsed.info.tokenAmount.uiAmount || 0;
-    const amountInSmallestUnit = Number(data.quoteResponse.inAmount);
-    console.log("Token balance:", tokenBalance, "Required:", amountInSmallestUnit / (10 ** data.quoteResponse.inputDecimals));
-    if (tokenBalance * (10 ** data.quoteResponse.inputDecimals) < amountInSmallestUnit) {
-      return NextResponse.json(
-        { message: "Insufficient input token balance" },
-        { status: 400 }
+    const amountInSmallestUnit = BigInt(data.quoteResponse.inAmount);
+    const solMint = "So11111111111111111111111111111111111111112";
+
+    if (tokenMint === solMint) {
+      if (BigInt(solBalance) < amountInSmallestUnit) {
+        return NextResponse.json(
+          { message: "Insufficient SOL balance for swap input amount" },
+          { status: 400 }
+        );
+      }
+    } else {
+      const tokenAccounts = await connection.getParsedTokenAccountsByOwner(
+        new PublicKey(solWallet.publicKey),
+        { mint: new PublicKey(tokenMint) }
       );
+      const rawTokenAmount = tokenAccounts.value[0]?.account.data.parsed.info.tokenAmount.amount || "0";
+      if (BigInt(rawTokenAmount) < amountInSmallestUnit) {
+        return NextResponse.json(
+          { message: "Insufficient input token balance" },
+          { status: 400 }
+        );
+      }
     }
 
-    const swapResponse = await fetch("https://quote-api.jup.ag/v6/swap", {
+    const jupiterApiKey = process.env.JUP_API_KEY;
+    const swapHeaders: HeadersInit = {
+      "Content-Type": "application/json",
+    };
+    if (jupiterApiKey) {
+      swapHeaders["x-api-key"] = jupiterApiKey;
+    }
+
+    const swapResponse = await fetch("https://api.jup.ag/swap/v1/swap", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: swapHeaders,
       body: JSON.stringify({
         quoteResponse: data.quoteResponse,
         userPublicKey: solWallet.publicKey,
